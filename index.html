@@ -1,0 +1,2249 @@
+﻿<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>Мафия — пульт ведущего</title><link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,560;0,650;1,560&family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap" rel="stylesheet" /><style>:root {
+  --bg: #12100e;
+  --ink: #f4eee4;
+  --muted: #b7ab9d;
+  --faint: #8c8174;
+  --line: rgba(244, 238, 228, 0.12);
+  --gold: #e4b86a;
+  --gold-deep: #8a6230;
+  --card: rgba(22, 19, 16, 0.78);
+  --danger: #e38b78;
+  --mafia: #e07a64;
+  --don: #ffc2b3;
+  --sheriff: #8fd0c4;
+  --town: #eadcc6;
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: Manrope, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(1100px 520px at 8% -10%, rgba(228, 184, 106, 0.08), transparent 55%),
+    var(--bg);
+  letter-spacing: -0.011em;
+}
+body[data-mood="day"] {
+  background:
+    radial-gradient(900px 480px at 0% 0%, rgba(228, 170, 90, 0.16), transparent 50%),
+    #16130f;
+}
+body[data-mood="night"] {
+  background:
+    radial-gradient(800px 420px at 100% -10%, rgba(138, 156, 196, 0.2), transparent 46%),
+    #0e1016;
+}
+body[data-mood="town"] {
+  background:
+    radial-gradient(800px 420px at 20% 0%, rgba(143, 208, 196, 0.16), transparent 50%),
+    #121614;
+}
+body[data-mood="mafia"] {
+  background:
+    radial-gradient(800px 420px at 20% 0%, rgba(180, 64, 48, 0.22), transparent 50%),
+    #140e0e;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: 0.45; }
+::selection { background: var(--gold); color: #24180c; }
+#app { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+h1, h2, h3, p { margin: 0; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.kicker {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.muted { color: var(--muted); }
+.faint { color: var(--faint); font-size: 13px; line-height: 1.45; }
+
+.top, .setup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 16px 22px 10px;
+}
+.brand { display: flex; flex-direction: column; min-width: 140px; }
+.brand-kicker { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.brand-name {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 34px;
+  font-weight: 560;
+  line-height: 0.9;
+  font-style: italic;
+}
+.phase-chip {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 14px;
+}
+.top-actions, .setup-actions { display: flex; align-items: center; gap: 10px; }
+.balance { display: flex; gap: 5px; align-items: center; margin-right: 6px; }
+.pip { width: 9px; height: 9px; border-radius: 50%; background: #6d645b; display: block; }
+.pip.town { background: var(--town); }
+.pip.sheriff { background: var(--sheriff); }
+.pip.mafia { background: var(--mafia); }
+.pip.don { background: var(--don); }
+.pip.dead { background: transparent; box-shadow: inset 0 0 0 1.5px #6d645b; }
+
+.btn, .ghost, .gold, .danger, .tiny {
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 10px 14px;
+  background: #2a241e;
+}
+.ghost { background: transparent; border-color: var(--line); }
+.gold {
+  background: linear-gradient(180deg, #f3d7a4, #d7a453);
+  color: #2a1c0d;
+  font-weight: 700;
+}
+.danger { background: #6d322b; color: #ffe4dc; }
+.tiny { padding: 4px 8px; border-radius: 8px; background: transparent; border: 1px solid var(--line); color: var(--muted); }
+.gold.wide, .ghost.wide, .danger.wide { width: 100%; }
+.row { display: flex; gap: 8px; }
+.row > * { flex: 1; }
+.stack { display: flex; flex-direction: column; gap: 8px; }
+
+.setup { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.setup-scroll { overflow: auto; min-height: 0; flex: 1; }
+.setup-copy { padding: 6px 22px 14px; max-width: 760px; }
+.setup-copy h1 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(48px, 6vw, 84px);
+  font-weight: 560;
+  line-height: 0.88;
+  letter-spacing: -0.03em;
+}
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 22px 18px;
+}
+.place {
+  background:
+    linear-gradient(180deg, rgba(255, 248, 236, 0.04), transparent 42%),
+    #1a1714;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 14px 14px 12px;
+  min-height: 176px;
+  box-shadow: inset 0 3px 0 rgba(244, 238, 228, 0.08);
+}
+.place[data-role="mafia"] { box-shadow: inset 0 3px 0 var(--mafia); }
+.place[data-role="don"] { box-shadow: inset 0 3px 0 var(--don); }
+.place[data-role="sheriff"] { box-shadow: inset 0 3px 0 var(--sheriff); }
+.place-no {
+  font-family: Unbounded, sans-serif;
+  font-size: 13px;
+  color: var(--faint);
+}
+.place input {
+  width: 100%;
+  margin: 14px 0 16px;
+  padding: 0 0 6px;
+  border: none;
+  border-bottom: 1px solid rgba(228, 184, 106, 0.45);
+  background: transparent;
+  font-size: 18px;
+  font-weight: 650;
+}
+.place input::placeholder { color: #6f675e; }
+.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.roles button {
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: #241f1b;
+  padding: 7px 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.roles button.on { color: #24180c; background: var(--gold); }
+.roles button.on[data-role="mafia"] { background: var(--mafia); color: #2a100c; }
+.roles button.on[data-role="don"] { background: var(--don); color: #3a1612; }
+.roles button.on[data-role="sheriff"] { background: var(--sheriff); color: #102421; }
+
+.dock {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 22px 14px;
+  border-top: 1px solid var(--line);
+  background: rgba(12, 10, 9, 0.92);
+}
+.meters { display: flex; gap: 8px; flex-wrap: wrap; }
+.meter {
+  min-width: 88px;
+  padding: 7px 10px 8px;
+  border-radius: 12px;
+  background: #1c1916;
+  border: 1px solid transparent;
+}
+.meter span { display: block; color: var(--faint); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+.meter b { font-family: Unbounded, sans-serif; font-size: 14px; font-weight: 500; }
+.meter.ok { border-color: rgba(143, 208, 196, 0.4); }
+.meter.ok b { color: #c6efe4; }
+.meter.bad b { color: var(--danger); }
+.dock-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 240px; }
+.dock-actions .gold { min-width: 220px; }
+
+.play { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.play-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 400px;
+  gap: 8px 18px;
+  padding: 6px 22px 12px;
+}
+.stage { min-width: 0; min-height: 0; display: grid; place-items: center; }
+.table-scene {
+  width: min(740px, 100%);
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 38%, #7a5640, #3a291f 62%, #24170f 78%);
+  box-shadow: var(--shadow), inset 0 0 0 1px rgba(255, 230, 190, 0.18);
+}
+.felt {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 42%, #4e7a62, #214233 68%, #173328 100%);
+  box-shadow:
+    inset 0 0 50px rgba(0, 0, 0, 0.28),
+    0 0 0 3px #e4b86a,
+    0 0 0 7px #6a4a2c;
+}
+.seat {
+  position: absolute;
+  width: 104px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(244, 238, 228, 0.16);
+  background: #16130f;
+  color: var(--ink);
+  border-radius: 16px;
+  padding: 8px 8px 7px;
+  text-align: left;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+.seat .no {
+  font-family: Unbounded, sans-serif;
+  font-size: 12px;
+  color: var(--gold);
+}
+.seat .nm {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.seat .rl { display: block; margin-top: 2px; color: var(--faint); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+.seat.speaking {
+  z-index: 3;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 5px rgba(228, 184, 106, 0.22), 0 12px 26px rgba(0, 0, 0, 0.35);
+}
+.seat.dead { opacity: 0.38; }
+.seat.dead .nm { text-decoration: line-through; }
+.seat.dim { opacity: 0.55; }
+.seat .ord {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: #2a1c0d;
+  font-family: Unbounded, sans-serif;
+  font-size: 11px;
+}
+.orb {
+  position: static;
+  text-align: center;
+  margin: 0 auto;
+  max-width: 280px;
+}
+.orb h2 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: 34px;
+  font-weight: 560;
+  line-height: 0.95;
+}
+.orb-sub { margin-top: 4px; color: var(--muted); font-size: 13px; }
+.clock { position: relative; width: 158px; height: 158px; margin: 2px auto 0; background: transparent; border: 0; padding: 0; display: block; }
+.clock svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.clock circle { fill: none; stroke-width: 5; }
+.clock .track { stroke: rgba(244, 238, 228, 0.16); }
+.clock .value { stroke: var(--gold); stroke-linecap: round; }
+.clock.danger .value { stroke: var(--danger); }
+.clock.zero .value { stroke: rgba(244, 238, 228, 0.28); }
+.clock-num {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: Unbounded, sans-serif;
+  font-size: 62px;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  pointer-events: none;
+}
+.clock.danger .clock-num { color: #ffb2a4; }
+.moon, .sun {
+  width: 86px;
+  height: 86px;
+  margin: 10px auto 8px;
+  border-radius: 50%;
+}
+.moon {
+  background: #f4efe4;
+  box-shadow: inset -16px -8px 0 0 #b9c6e4, 0 0 36px rgba(196, 208, 230, 0.35);
+}
+.sun { background: radial-gradient(circle at 50% 45%, #fff4d2, #e4b86a 62%, #c4843a); }
+
+.panel { min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; padding-bottom: 8px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 14px;
+  backdrop-filter: blur(14px);
+}
+.card h2 { font-size: 26px; font-family: "Cormorant Garamond", Georgia, serif; font-weight: 560; line-height: 1; }
+.card h3 { font-size: 15px; font-weight: 700; }
+.card .faint { margin-top: 6px; }
+.nom, .voter, .roster-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 7px 8px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+}
+.voter.sel { border-color: var(--gold); }
+.voter.done { background: rgba(228, 184, 106, 0.08); }
+.nom b, .voter .vn {
+  font-family: Unbounded, sans-serif;
+  font-size: 12px;
+  color: var(--gold);
+}
+.nom-actions { display: flex; gap: 4px; }
+.choice-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.choice {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: #241f1b;
+  padding: 8px 10px;
+  min-width: 72px;
+}
+.choice.on, .numkey.on { background: var(--gold); color: #2a1c0d; border-color: transparent; }
+.choice .count { display: block; font-family: Unbounded, sans-serif; font-size: 12px; }
+.numgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.numkey {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #241f1b;
+  font-family: Unbounded, sans-serif;
+  font-size: 16px;
+  position: relative;
+}
+.numkey small {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-family: Manrope, sans-serif;
+  font-size: 10px;
+}
+.steps { display: flex; gap: 6px; padding: 0; margin: 0 0 10px; list-style: none; }
+.steps li {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--faint);
+  padding-bottom: 6px;
+  border-bottom: 2px solid rgba(244, 238, 228, 0.12);
+}
+.steps li.now { color: var(--gold); border-color: var(--gold); }
+.steps li.done { color: var(--ink); border-color: var(--sheriff); }
+.reveal {
+  margin: 8px 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(228, 184, 106, 0.1);
+  min-height: 46px;
+}
+.tally { list-style: none; padding: 0; margin: 8px 0; }
+.tally li { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.roster-row { grid-template-columns: auto 1fr auto; margin-bottom: 6px; }
+.roster-row .who { font-weight: 700; }
+.roster-row .tag { font-size: 12px; color: var(--muted); }
+.tag.mafia { color: var(--mafia); }
+.tag.don { color: var(--don); }
+.tag.sheriff { color: var(--sheriff); }
+
+.poster { text-align: left; width: min(640px, 100%); padding: 12px; }
+.poster h1 {
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-weight: 560;
+  font-size: clamp(72px, 8vw, 112px);
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+}
+.poster p { margin-top: 14px; max-width: 420px; color: var(--muted); font-size: 16px; }
+
+.scrub {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin: 0 22px 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #3c2e18;
+  color: #f8e7c6;
+}
+.scrub .row { width: auto; }
+.is-past .stage, .is-past .panel, .is-past .dock, .is-past .setup-scroll { pointer-events: none; }
+
+.timeline {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  overflow-x: auto;
+  padding: 8px 22px 12px;
+  border-top: 1px solid var(--line);
+  min-height: 84px;
+}
+.timeline-note {
+  flex: 0 0 150px;
+  color: var(--faint);
+  font-size: 12px;
+  line-height: 1.35;
+  display: flex;
+  align-items: center;
+}
+.tick {
+  flex: 0 0 auto;
+  max-width: 190px;
+  text-align: left;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: #1b1814;
+  color: var(--ink);
+  padding: 8px 10px;
+}
+.tick i { display: block; font-style: normal; font-family: Unbounded, sans-serif; font-size: 10px; color: var(--gold); }
+.tick span { display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tick.now { border-color: var(--gold); background: #2a2318; }
+.tick.future { opacity: 0.38; }
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #de5d4a;
+  box-shadow: 0 0 0 0 rgba(222, 93, 74, 0.6);
+  animation: pulse 1.6s ease infinite;
+}
+.toast {
+  position: fixed;
+  bottom: 108px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #f3eadb;
+  color: #241c14;
+  border-radius: 999px;
+  padding: 10px 16px;
+  z-index: 40;
+  font-weight: 700;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 5, 4, 0.72);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 30;
+}
+.sheet {
+  width: min(760px, 100%);
+  max-height: min(82vh, 880px);
+  overflow: auto;
+  background: #f4ecdf;
+  color: #261c14;
+  border-radius: 22px;
+  padding: 26px 26px 20px;
+  box-shadow: var(--shadow);
+}
+.sheet h2 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 48px; font-weight: 560; line-height: 0.9; }
+.sheet .kicker { color: #8a6230; }
+.sheet pre {
+  white-space: pre-wrap;
+  font-family: Manrope, sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 14px 0;
+}
+.sheet .json {
+  background: #241c16;
+  color: #f4ecdf;
+  border-radius: 14px;
+  padding: 12px;
+  max-height: 180px;
+  overflow: auto;
+  font-size: 12px;
+}
+.sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@keyframes pulse {
+  70% { box-shadow: 0 0 0 8px rgba(222, 93, 74, 0); }
+}
+.seats-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin: 10px 22px;
+}
+.seat-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--line);
+  background: #1a1714;
+  border-radius: 14px;
+  padding: 10px 6px;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+}
+.seat-card.dead { opacity: 0.4; background: #14110f; }
+.seat-card.dead .seat-name { text-decoration: line-through; }
+.seat-card.speaking {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(228, 184, 106, 0.25), 0 10px 22px rgba(0,0,0,0.35);
+}
+.seat-card .seat-ord {
+  position: absolute;
+  top: -10px; left: 50%; transform: translateX(-50%);
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--gold); color: #2a1c0d; font-family: Unbounded, sans-serif;
+  font-size: 10px; display: grid; place-items: center;
+}
+.seat-card { position: relative; }
+.seat-no { font-family: Unbounded, sans-serif; font-size: 11px; color: var(--gold); }
+.seat-name { font-weight: 700; font-size: 13px; line-height: 1.2; }
+.seat-role { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+
+.vote-grid {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 10px 0;
+}
+.vote-col {
+  flex: 1 1 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: #1a1714;
+  border-radius: 12px;
+  padding: 8px;
+}
+.vote-col-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.vote-num-label { color: var(--gold); font-family: Unbounded, sans-serif; }
+.vote-count { margin-left: auto; font-size: 12px; color: var(--muted); }
+.vote-nums {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.vote-num {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #241f1b;
+  font-family: Unbounded, sans-serif;
+  font-size: 13px;
+  display: grid;
+  place-items: center;
+}
+.vote-num.on { background: var(--gold); color: #2a1c0d; border-color: transparent; }
+.vote-num:disabled { opacity: 0.45; background: #181511; border-color: transparent; color: #6d645b; }
+.vote-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.vote-row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.vote-voter-choice { font-family: Unbounded, sans-serif; color: var(--muted); }
+  .live i { animation: none; }
+}
+.center-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0 4px;
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.timer-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.clock {
+  margin: 0 auto;
+}
+.orb {
+  text-align: center;
+  margin: 0 auto 14px;
+  max-width: 280px;
+}
+.seats-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin-top: 22px;
+}
+
+@media (max-width: 1100px) {
+  .setup-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .play-body { grid-template-columns: 1fr; overflow: auto; }
+  .table-scene { width: min(560px, 100%); }
+  .dock { flex-direction: column; align-items: stretch; }
+  .dock-actions { align-items: stretch; }
+}
+</style></head><body><div id="app"></div><script type="module">/** Host-side rules for a 10-seat mafia table. Pure events, so the UI can replay any prefix. */
+
+export const ROLES = ["town", "mafia", "don", "sheriff"];
+
+export const ROLE_LABEL = {
+  town: "Мирный",
+  mafia: "Мафия",
+  don: "Дон",
+  sheriff: "Шериф",
+};
+
+export const DEMO = [
+  { seat: 1, name: "Алиса", role: "town" },
+  { seat: 2, name: "Борис", role: "town" },
+  { seat: 3, name: "Вера", role: "mafia" },
+  { seat: 4, name: "Глеб", role: "sheriff" },
+  { seat: 5, name: "Дина", role: "town" },
+  { seat: 6, name: "Егор", role: "town" },
+  { seat: 7, name: "Жанна", role: "mafia" },
+  { seat: 8, name: "Илья", role: "town" },
+  { seat: 9, name: "Кира", role: "don" },
+  { seat: 10, name: "Лев", role: "town" },
+];
+
+export function emptyRoster() {
+  return Array.from({ length: 10 }, (_, i) => ({
+    seat: i + 1,
+    name: "",
+    role: "town",
+  }));
+}
+
+export function roleCounts(players) {
+  const counts = { town: 0, mafia: 0, don: 0, sheriff: 0 };
+  for (const player of players) counts[player.role] += 1;
+  return counts;
+}
+
+export function validRoster(players) {
+  if (!players || players.length !== 10) return false;
+  const counts = roleCounts(players);
+  return counts.town === 6 && counts.mafia === 2 && counts.don === 1 && counts.sheriff === 1;
+}
+
+export function displayName(players, seat) {
+  const player = players.find((item) => item.seat === seat);
+  const name = player?.name?.trim();
+  return name || `Игрок ${seat}`;
+}
+
+function fresh() {
+  return {
+    players: emptyRoster().map((player) => ({ ...player, alive: true })),
+    phase: { type: "setup" },
+    day: 0,
+    night: 0,
+    nominations: [],
+    votes: {},
+    tally: {},
+    tieSet: null,
+    dayEliminations: 0,
+    timer: { running: false, remaining: 60, duration: 60 },
+    shot: null,
+    missPicks: {},
+    checks: { don: null, sheriff: null },
+    bestPicks: [],
+    lastNight: null,
+    winner: null,
+  };
+}
+
+function clone(state) {
+  return structuredClone(state);
+}
+
+function living(state) {
+  return state.players.filter((player) => player.alive);
+}
+
+function livingSeats(state) {
+  return living(state).map((player) => player.seat);
+}
+
+function playerBySeat(state, seat) {
+  return state.players.find((player) => player.seat === seat);
+}
+
+export function sideCounts(state) {
+  const alive = living(state);
+  const mafia = alive.filter((player) => player.role === "mafia" || player.role === "don").length;
+  const town = alive.filter((player) => player.role === "town" || player.role === "sheriff").length;
+  return { mafia, town, alive: alive.length };
+}
+
+function winnerOf(state) {
+  const { mafia, town } = sideCounts(state);
+  if (mafia === 0 && town > 0) return "town";
+  if (mafia > 0 && mafia >= town) return "mafia";
+  return null;
+}
+
+function speechOrder(state, day) {
+  const start = ((day - 1) % 10) + 1;
+  const alive = new Set(livingSeats(state));
+  const order = [];
+  for (let step = 0; step < 10; step += 1) {
+    const seat = ((start - 1 + step) % 10) + 1;
+    if (alive.has(seat)) order.push(seat);
+  }
+  return order;
+}
+
+function setTimer(state, duration, running) {
+  state.timer = { running, remaining: duration, duration };
+}
+
+function beginDay(state) {
+  if (state.night > 0) state.lastNight = snapshotNight(state);
+  state.day += 1;
+  state.nominations = [];
+  state.votes = {};
+  state.tally = {};
+  state.tieSet = null;
+  state.dayEliminations = 0;
+  const order = speechOrder(state, state.day);
+  state.phase = { type: "speech", order, index: 0 };
+  setTimer(state, 60, true);
+}
+
+function snapshotNight(state) {
+  return {
+    night: state.night,
+    shot: state.shot,
+    missPicks: { ...state.missPicks },
+    checks: { ...state.checks },
+    bestPicks: [...state.bestPicks],
+    killed: typeof state.shot === "number" ? state.shot : null,
+  };
+}
+
+function openVote(state, revote) {
+  state.votes = {};
+  state.tally = {};
+  state.phase = { type: "vote", revote };
+  setTimer(state, revote ? 30 : 60, false);
+  if (state.nominations.length > 0) {
+    const last = state.nominations[state.nominations.length - 1];
+    for (const p of living(state)) state.votes[p.seat] = last;
+  }
+}
+
+function finishSpeeches(state) {
+  if (state.nominations.length === 0) enterNight(state);
+  else openVote(state, false);
+}
+
+function enterNight(state) {
+  state.night = state.day;
+  state.shot = null;
+  state.missPicks = {};
+  state.checks = { don: null, sheriff: null };
+  state.bestPicks = [];
+  state.phase = { type: "night_shot" };
+  setTimer(state, 60, false);
+}
+
+function livingBlack(state) {
+  return living(state).filter((player) => player.role === "mafia" || player.role === "don");
+}
+
+function afterShot(state) {
+  if (living(state).some((player) => player.role === "don")) {
+    state.phase = { type: "night_don" };
+    return;
+  }
+  afterDon(state);
+}
+
+function afterDon(state) {
+  if (living(state).some((player) => player.role === "sheriff")) {
+    state.phase = { type: "night_sheriff" };
+    return;
+  }
+  enterMorning(state);
+}
+
+function enterMorning(state) {
+  const killed = typeof state.shot === "number" ? state.shot : null;
+  const mercy = state.night === 1 && state.dayEliminations === 0 && killed != null;
+  if (mercy) {
+    state.phase = { type: "best", killed };
+    setTimer(state, 60, false);
+    return;
+  }
+  if (killed != null) {
+    const player = playerBySeat(state, killed);
+    if (player) player.alive = false;
+    const winner = winnerOf(state);
+    if (winner) {
+      closeGame(state, winner);
+      return;
+    }
+    state.phase = { type: "night_farewell", seat: killed };
+    setTimer(state, 60, true);
+    return;
+  }
+  const winner = winnerOf(state);
+  if (winner) {
+    closeGame(state, winner);
+    return;
+  }
+  state.phase = { type: "morning", killed };
+  setTimer(state, 60, false);
+}
+
+function closeGame(state, winner) {
+  state.winner = winner;
+  state.phase = { type: "over" };
+  state.timer.running = false;
+  if (state.night > 0) state.lastNight = snapshotNight(state);
+}
+
+function startFarewell(state, queue) {
+  state.phase = { type: "farewell", queue: [...queue], index: 0, seat: queue[0] };
+  setTimer(state, 60, true);
+}
+
+function finishFarewell(state) {
+  const { queue, index } = state.phase;
+  const player = playerBySeat(state, queue[index]);
+  if (player) player.alive = false;
+  state.dayEliminations += 1;
+  const winner = winnerOf(state);
+  if (winner) {
+    closeGame(state, winner);
+    return;
+  }
+  if (index + 1 < queue.length) {
+    state.phase = { type: "farewell", queue, index: index + 1, seat: queue[index + 1] };
+    setTimer(state, 60, true);
+    return;
+  }
+  enterNight(state);
+}
+
+function timed(type) {
+  return type === "speech" || type === "tie_speech" || type === "farewell" || type === "night_farewell";
+}
+
+function leadersFrom(state) {
+  const tally = {};
+  for (const seat of state.nominations) tally[seat] = 0;
+  for (const seat of livingSeats(state)) {
+    const choice = state.votes[seat];
+    if (typeof choice === "number" && tally[choice] != null) tally[choice] += 1;
+  }
+  let max = -1;
+  for (const seat of state.nominations) max = Math.max(max, tally[seat]);
+  const leaders = state.nominations.filter((seat) => tally[seat] === max);
+  return { tally, leaders };
+}
+
+function tieKey(seats) {
+  return seats.slice().sort((a, b) => a - b).join(",");
+}
+
+function lockVote(state) {
+  const alive = livingSeats(state);
+  if (!alive.every((seat) => state.votes[seat] != null)) return false;
+  const { tally, leaders } = leadersFrom(state);
+  state.tally = tally;
+  if (leaders.length === 0) return false;
+  const key = tieKey(leaders);
+  if (leaders.length === 1) {
+    state.tieSet = null;
+    startFarewell(state, leaders);
+    return true;
+  }
+  if (state.tieSet && state.tieSet === key) {
+    state.phase = { type: "tie_choice", seats: leaders };
+    setTimer(state, 30, false);
+    return true;
+  }
+  state.tieSet = key;
+  state.phase = { type: "tie_speech", seats: leaders, index: 0 };
+  setTimer(state, 30, true);
+  return true;
+}
+
+function advanceTie(state) {
+  const { seats, index } = state.phase;
+  if (index + 1 < seats.length) {
+    state.phase = { type: "tie_speech", seats, index: index + 1 };
+    setTimer(state, 30, true);
+    return;
+  }
+  state.nominations = seats.slice();
+  openVote(state, true);
+}
+
+function aliveSeat(state, seat) {
+  const player = playerBySeat(state, seat);
+  return Boolean(player && player.alive && seat >= 1 && seat <= 10);
+}
+
+export function apply(state, event) {
+  switch (event.type) {
+    case "start": {
+      if (state.phase.type !== "setup" || !validRoster(event.players)) return state;
+      const next = clone(state);
+      for (const incoming of event.players) {
+        const player = playerBySeat(next, incoming.seat);
+        player.name = String(incoming.name || "");
+        player.role = incoming.role;
+        player.alive = true;
+      }
+      beginDay(next);
+      return next;
+    }
+    case "pause": {
+      if (!timed(state.phase.type) || !state.timer.running) return state;
+      const next = clone(state);
+      next.timer.running = false;
+      next.timer.remaining = Math.max(0, Number(event.remaining) || 0);
+      return next;
+    }
+    case "resume": {
+      if (!timed(state.phase.type) || state.timer.running || state.timer.remaining <= 0) return state;
+      const next = clone(state);
+      next.timer.running = true;
+      return next;
+    }
+    case "timer_end": {
+      if (!timed(state.phase.type) || !state.timer.running) return state;
+      const next = clone(state);
+      next.timer.running = false;
+      next.timer.remaining = 0;
+      if (next.phase.type === "night_farewell") {
+        const player = playerBySeat(next, next.phase.seat);
+        if (player) player.alive = false;
+        const winner = winnerOf(next);
+        if (winner) closeGame(next, winner);
+        else {
+          next.phase = { type: "morning", killed: next.phase.seat };
+          setTimer(next, 60, false);
+        }
+        return next;
+      }
+      if (next.phase.type === "farewell") {
+        return finishFarewell(next);
+      }
+      return next;
+    }
+    case "next": {
+      if (state.phase.type !== "speech") return state;
+      const next = clone(state);
+      const { order, index } = next.phase;
+      if (index + 1 < order.length) {
+        next.phase = { type: "speech", order, index: index + 1 };
+        setTimer(next, 60, true);
+      } else finishSpeeches(next);
+      return next;
+    }
+    case "skip_speeches": {
+      if (state.phase.type !== "speech") return state;
+      const next = clone(state);
+      finishSpeeches(next);
+      return next;
+    }
+    case "nominate": {
+      if (state.phase.type !== "speech" || !aliveSeat(state, event.seat)) return state;
+      if (state.nominations.includes(event.seat)) return state;
+      const next = clone(state);
+      next.nominations.push(event.seat);
+      return next;
+    }
+    case "withdraw": {
+      if (state.phase.type !== "speech") return state;
+      if (!state.nominations.includes(event.seat)) return state;
+      const next = clone(state);
+      next.nominations = next.nominations.filter((seat) => seat !== event.seat);
+      return next;
+    }
+    case "move_nom": {
+      if (state.phase.type !== "speech") return state;
+      const index = state.nominations.indexOf(event.seat);
+      const target = index + event.dir;
+      if (index < 0 || target < 0 || target >= state.nominations.length) return state;
+      const next = clone(state);
+      const [item] = next.nominations.splice(index, 1);
+      next.nominations.splice(target, 0, item);
+      return next;
+    }
+    case "vote": {
+      if (state.phase.type !== "vote" || !aliveSeat(state, event.voter)) return state;
+      const choice = event.choice;
+      const legal = typeof choice === "number" && state.nominations.includes(choice) && aliveSeat(state, choice);
+      if (!legal) return state;
+      const next = clone(state);
+      next.votes[event.voter] = choice;
+      return next;
+    }
+    case "lock": {
+      if (state.phase.type !== "vote") return state;
+      const next = clone(state);
+      if (!lockVote(next)) return state;
+      return next;
+    }
+    case "end_speech": {
+      if (state.phase.type === "farewell") {
+        const next = clone(state);
+        finishFarewell(next);
+        return next;
+      }
+      if (state.phase.type === "tie_speech") {
+        const next = clone(state);
+        advanceTie(next);
+        return next;
+      }
+      if (state.phase.type === "night_farewell") {
+        const next = clone(state);
+        const player = playerBySeat(next, next.phase.seat);
+        if (player) player.alive = false;
+        const winner = winnerOf(next);
+        if (winner) closeGame(next, winner);
+        else {
+          next.phase = { type: "morning", killed: next.phase.seat };
+          setTimer(next, 60, false);
+        }
+        return next;
+      }
+      return state;
+    }
+    case "raise": {
+      if (state.phase.type !== "tie_choice" || state.phase.seats.length < 2) return state;
+      const next = clone(state);
+      startFarewell(next, next.phase.seats);
+      return next;
+    }
+    case "keep": {
+      if (state.phase.type !== "tie_choice") return state;
+      const next = clone(state);
+      enterNight(next);
+      return next;
+    }
+    case "shot": {
+      if (state.phase.type !== "night_shot" || !aliveSeat(state, event.seat)) return state;
+      const next = clone(state);
+      next.shot = event.seat;
+      afterShot(next);
+      return next;
+    }
+    case "miss": {
+      if (state.phase.type !== "night_shot") return state;
+      const blacks = livingBlack(state);
+      const keys = Object.keys(event.picks || {}).map(Number).sort((a, b) => a - b);
+      const need = blacks.map((player) => player.seat).sort((a, b) => a - b);
+      const same = keys.length === need.length && keys.every((seat, index) => seat === need[index]);
+      if (!same) return state;
+      if (keys.some((seat) => !aliveSeat(state, event.picks[seat]))) return state;
+      const next = clone(state);
+      next.shot = "miss";
+      next.missPicks = {};
+      for (const seat of keys) next.missPicks[seat] = event.picks[seat];
+      afterShot(next);
+      return next;
+    }
+    case "don": {
+      if (state.phase.type !== "night_don") return state;
+      const next = clone(state);
+      if (event.seat == null || event.seat === "skip") {
+        next.checks.don = null;
+        afterDon(next);
+        return next;
+      }
+      const seat = Number(event.seat);
+      if (!Number.isInteger(seat) || seat < 1 || seat > 10) return state;
+      next.checks.don = seat;
+      afterDon(next);
+      return next;
+    }
+    case "sheriff": {
+      if (state.phase.type !== "night_sheriff") return state;
+      const next = clone(state);
+      if (event.seat == null || event.seat === "skip") {
+        next.checks.sheriff = null;
+        enterMorning(next);
+        return next;
+      }
+      const seat = Number(event.seat);
+      if (!Number.isInteger(seat) || seat < 1 || seat > 10) return state;
+      next.checks.sheriff = seat;
+      enterMorning(next);
+      return next;
+    }
+    case "best": {
+      if (state.phase.type !== "best" || !Array.isArray(event.seats) || event.seats.length !== 3) return state;
+      const unique = new Set(event.seats);
+      if (unique.size !== 3) return state;
+      if (event.seats.some((seat) => seat === state.phase.killed || seat < 1 || seat > 10)) return state;
+      const next = clone(state);
+      next.bestPicks = event.seats.slice();
+      next.phase = { type: "night_farewell", seat: state.phase.killed };
+      setTimer(next, 60, true);
+      return next;
+    }
+    case "morning": {
+      if (state.phase.type !== "morning") return state;
+      const next = clone(state);
+      beginDay(next);
+      return next;
+    }
+    default:
+      return state;
+  }
+}
+
+export function replay(events) {
+  return events.reduce(apply, fresh());
+}
+
+function person(state, seat) {
+  return `№${seat} ${displayName(state.players, seat)}`;
+}
+
+export function caption(event, state) {
+  switch (event.type) {
+    case "start":
+      return "День открыт";
+    case "pause":
+      return `Пауза ${Math.max(0, Math.ceil(event.remaining))}`;
+    case "resume":
+      return "Продолжить";
+    case "timer_end":
+      return "Время вышло";
+    case "next": {
+      if (state.phase.type !== "speech") return "Дальше";
+      const { order, index } = state.phase;
+      if (index + 1 < order.length) return `Речь ${person(state, order[index + 1])}`;
+      return state.nominations.length ? "К голосованию" : "В ночь";
+    }
+    case "skip_speeches":
+      return state.nominations.length ? "К голосованию" : "В ночь";
+    case "nominate":
+      return `Выставлен ${person(state, event.seat)}`;
+    case "withdraw":
+      return `Снят ${person(state, event.seat)}`;
+    case "move_nom":
+      return event.dir < 0 ? "Кандидат выше" : "Кандидат ниже";
+    case "vote":
+      return event.choice === "skip"
+        ? `${person(state, event.voter)} молчит`
+        : `${person(state, event.voter)} → №${event.choice}`;
+    case "lock":
+      return "Голоса закрыты";
+    case "end_speech":
+      if (state.phase.type === "tie_speech") {
+        const last = state.phase.index + 1 >= state.phase.seats.length;
+        return last ? "К переголосованию" : "Следующие 30 сек";
+      }
+      if (state.phase.type === "night_farewell") return "Прощание окончено";
+      return "Игрок выбывает";
+    case "raise":
+      return "Поднять всех";
+    case "keep":
+      return "Оставить всех";
+    case "shot":
+      return `Отстрел ${person(state, event.seat)}`;
+    case "miss":
+      return "Промах";
+    case "don":
+      return `Дон → ${person(state, event.seat)}`;
+    case "sheriff":
+      return `Шериф → ${person(state, event.seat)}`;
+    case "best":
+      return `Тройка ${event.seats.map((seat) => "№" + seat).join(" ")}`;
+    case "morning":
+      return `День ${state.day + 1}`;
+    default:
+      return "Событие";
+  }
+}
+
+export function prose(event, state) {
+  const short = caption(event, state);
+  if (event.type === "start") return "Первая ночь закрыта. Состав подтверждён, открыт день 1.";
+  if (event.type === "miss") {
+    const bits = Object.keys(event.picks)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .map((seat) => `${displayName(state.players, seat)} → №${event.picks[seat]}`);
+    return `Промах. Названные номера: ${bits.join(", ")}.`;
+  }
+  if (event.type === "don" || event.type === "sheriff") {
+    const target = playerBySeat(state, event.seat);
+    const who = event.type === "don" ? "Дон" : "Шериф";
+    return `${who} проверяет ${person(state, event.seat)}. Роль: ${ROLE_LABEL[target.role]}.`;
+  }
+  if (event.type === "best") {
+    return `Игрок №${state.phase.killed} оставляет ${event.seats.map((seat) => "№" + seat).join(", ")}.`;
+  }
+  if (event.type === "shot") return `Мафия стреляет в ${person(state, event.seat)}.`;
+  if (event.type === "raise") return "Повторная ничья между теми же игроками. Ведущий поднимает всех.";
+  if (event.type === "keep") return "Повторная ничья между теми же игроками. Все остаются, наступает ночь.";
+  return short + ".";
+}
+
+export function selfCheck() {
+  const errors = [];
+  const assert = (cond, message) => {
+    if (!cond) errors.push(message);
+  };
+
+  assert(!validRoster(emptyRoster()), "empty roster is not valid");
+  assert(validRoster(DEMO), "demo roster is valid");
+
+  let state = replay([{ type: "start", players: DEMO }]);
+  assert(state.day === 1 && state.phase.type === "speech", "start opens day 1 speeches");
+  assert(state.phase.order[0] === 1, "day 1 starts at seat 1");
+  assert(state.timer.running && state.timer.duration === 60, "speech timer is 60");
+
+  state = apply(state, { type: "nominate", seat: 3 });
+  state = apply(state, { type: "nominate", seat: 8 });
+  state = apply(state, { type: "move_nom", seat: 8, dir: -1 });
+  assert(state.nominations.join() === "8,3", "nomination order can be swapped");
+
+  state = apply(state, { type: "skip_speeches" });
+  assert(state.phase.type === "vote", "skip opens the vote");
+  for (const seat of livingSeats(state)) state = apply(state, { type: "vote", voter: seat, choice: 8 });
+  state = apply(state, { type: "lock" });
+  assert(state.phase.type === "farewell" && state.phase.seat === 8, "plurality gets the last word");
+  state = apply(state, { type: "end_speech" });
+  assert(!playerBySeat(state, 8).alive && state.phase.type === "night_shot", "player leaves and night starts");
+
+  state = apply(state, { type: "shot", seat: 1 });
+  assert(state.phase.type === "night_don", "don still checks after the shot is chosen");
+  state = apply(state, { type: "don", seat: 4 });
+  assert(state.checks.don === 4 && state.phase.type === "night_sheriff", "sheriff check follows the don");
+  state = apply(state, { type: "sheriff", seat: 3 });
+  assert(state.phase.type === "night_farewell" && state.phase.seat === 1 && !playerBySeat(state, 1).alive, "night killing leads to farewell");
+  state = apply(state, { type: "end_speech" });
+  assert(state.phase.type === "morning" && !playerBySeat(state, 1).alive, "after farewell comes morning");
+
+  state = replay([{ type: "start", players: DEMO }, { type: "skip_speeches" }]);
+  assert(state.phase.type === "night_shot" && state.dayEliminations === 0, "empty ballot goes to night");
+  state = apply(state, { type: "shot", seat: 2 });
+  assert(state.phase.type === "night_don", "shot goes to don check when don is alive");
+  state = apply(state, { type: "don", seat: 4 });
+  state = apply(state, { type: "sheriff", seat: 3 });
+  assert(state.phase.type === "best" && state.phase.killed === 2, "first day without a leaving player opens the three names");
+  state = apply(state, { type: "best", seats: [1, 4, 5] });
+  assert(state.phase.type === "night_farewell" && state.timer.duration === 60, "farewell minute follows the three names");
+  state = apply(state, { type: "end_speech" });
+  assert(!playerBySeat(state, 2).alive && state.phase.type === "morning", "speaker leaves after the farewell");
+  state = apply(state, { type: "morning" });
+  assert(state.day === 2 && state.phase.order[0] === 3, "next day starts at the next living seat");
+
+  state = replay([{ type: "start", players: DEMO }]);
+  state = apply(state, { type: "nominate", seat: 1 });
+  state = apply(state, { type: "nominate", seat: 5 });
+  state = apply(state, { type: "skip_speeches" });
+  for (const seat of livingSeats(state)) {
+    state = apply(state, { type: "vote", voter: seat, choice: seat % 2 ? 1 : 5 });
+  }
+  state = apply(state, { type: "lock" });
+  assert(state.phase.type === "tie_speech" && state.timer.duration === 30, "a split gives 30 seconds");
+  state = apply(state, { type: "end_speech" });
+  state = apply(state, { type: "end_speech" });
+  assert(state.phase.type === "vote" && state.phase.revote, "revote is only between the tied seats");
+  for (const seat of livingSeats(state)) state = apply(state, { type: "vote", voter: seat, choice: seat % 2 ? 1 : 5 });
+  state = apply(state, { type: "lock" });
+  assert(state.phase.type === "tie_choice", "the same tie asks to raise or keep");
+  const kept = apply(state, { type: "keep" });
+  assert(kept.phase.type === "night_shot" && playerBySeat(kept, 1).alive, "keeping everyone starts the night");
+  const raised = apply(state, { type: "raise" });
+  assert(raised.phase.type === "farewell" && raised.phase.queue.join() === "1,5", "raising uses the farewell queue");
+
+  state = replay([{ type: "start", players: DEMO }, { type: "skip_speeches" }]);
+  const miss = { 3: 1, 7: 2, 9: 4 };
+  state = apply(state, { type: "miss", picks: miss });
+  assert(state.shot === "miss" && state.phase.type === "night_don", "a miss records one number per black player");
+  state = apply(state, { type: "don", seat: 1 });
+  state = apply(state, { type: "sheriff", seat: 5 });
+  assert(state.phase.type === "morning" && state.phase.killed == null, "a miss leaves the table intact");
+  assert(playerBySeat(state, 1).alive, "no body on a miss");
+
+  const townWipe = [
+    { type: "start", players: DEMO },
+    { type: "nominate", seat: 1 },
+    { type: "skip_speeches" },
+  ];
+  state = replay(townWipe);
+  for (const seat of livingSeats(state)) state = apply(state, { type: "vote", voter: seat, choice: 1 });
+  state = apply(state, { type: "lock" });
+  state = apply(state, { type: "end_speech" });
+  assert(sideCounts(state).town === 6 && sideCounts(state).mafia === 3, "after one citizen leaves, 6 vs 3");
+
+  return errors;
+}
+
+
+
+
+const TIMED = new Set(["speech", "tie_speech", "farewell", "night_farewell"]);
+const CIRC = 2 * Math.PI * 54;
+
+const problems = selfCheck();
+const draft = emptyRoster();
+const events = [];
+let cursor = 0;
+let follow = false;
+let raf = 0;
+let shown = 60;
+
+const ui = {
+  hideTableRoles: false,
+  protocol: false,
+  toast: "",
+  pick: null,
+  voter: null,
+  missOpen: false,
+  miss: {},
+  best: [],
+};
+
+const app = document.querySelector("#app");
+
+function current() {
+  return replay(events.slice(0, cursor));
+}
+
+function isLive() {
+  return cursor === events.length;
+}
+
+function e(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  }[char]));
+}
+
+function player(state, seat) {
+  return state.players.find((item) => item.seat === seat);
+}
+
+function name(state, seat) {
+  return displayName(state.players, seat);
+}
+
+function dispatch(event) {
+  if (!isLive()) return;
+  const past = events.slice(0, cursor);
+  const before = replay(past);
+  const after = apply(before, event);
+  if (after === before) return;
+  events.push(event);
+  cursor = events.length;
+  ui.pick = null;
+  if (event.type !== "vote") ui.voter = null;
+  ui.missOpen = false;
+  ui.miss = {};
+  if (event.type === "best" || event.type !== "best") ui.best = event.type === "best" ? [] : ui.best;
+  if (event.type !== "best") {
+    /* keep a staged trio until it is committed or the phase changes */
+  }
+  if (before.phase.type !== after.phase.type) ui.best = [];
+  follow = true;
+  render();
+}
+
+function scrub(index) {
+  cursor = Math.max(0, Math.min(events.length, index));
+  ui.pick = null;
+  ui.voter = null;
+  ui.missOpen = false;
+  ui.miss = {};
+  ui.best = [];
+  follow = true;
+  render();
+}
+
+function cutFuture() {
+  events.length = cursor;
+  follow = true;
+  render();
+}
+
+function mood(state) {
+  const type = state.phase.type;
+  if (type === "over") return state.winner === "mafia" ? "mafia" : "town";
+  if (type === "morning") return "day";
+  if (type === "setup" || type.startsWith("night") || type === "best") return "night";
+  return "day";
+}
+
+function phaseLabel(state) {
+  const { phase, day, night } = state;
+  switch (phase.type) {
+    case "setup":
+      return "Первая ночь";
+    case "speech":
+      return `День ${day} · речи`;
+    case "vote":
+      return phase.revote ? `День ${day} · переголосование` : `День ${day} · голосование`;
+    case "farewell":
+      return `День ${day} · последнее слово`;
+    case "tie_speech":
+      return `День ${day} · ничья`;
+    case "tie_choice":
+      return `День ${day} · решение`;
+    case "night_shot":
+    case "night_don":
+    case "night_sheriff":
+      return `Ночь ${night}`;
+    case "best":
+      return "Утро · тройка";
+    case "night_farewell":
+      return "Утро · прощание";
+    case "morning":
+      return "Утро";
+    case "over":
+      return "Стол закрыт";
+    default:
+      return "";
+  }
+}
+
+function focusSeat(state) {
+  const phase = state.phase;
+  if (phase.type === "speech") return phase.order[phase.index];
+  if (phase.type === "tie_speech") return phase.seats[phase.index];
+  if (phase.type === "farewell" || phase.type === "night_farewell") return phase.seat;
+  if (phase.type === "best") return phase.killed;
+  if (phase.type === "morning") return phase.killed;
+  return null;
+}
+
+function starter(players, day) {
+  const start = ((day - 1) % 10) + 1;
+  for (let step = 0; step < 10; step += 1) {
+    const seat = ((start - 1 + step) % 10) + 1;
+    if (players.find((item) => item.seat === seat && item.alive)) return seat;
+  }
+  return start;
+}
+
+function stopClock() {
+  cancelAnimationFrame(raf);
+  raf = 0;
+}
+
+function paintClock(remaining, duration) {
+  const num = document.getElementById("clock-num");
+  const ring = document.getElementById("clock-ring");
+  const clock = document.getElementById("clock");
+  if (!num || !ring || !clock) return;
+  const safe = Math.max(0, remaining);
+  const digits = safe <= 0 ? 0 : Math.ceil(safe);
+  num.textContent = String(digits);
+  ring.style.strokeDasharray = String(CIRC);
+  ring.style.strokeDashoffset = String(CIRC * (1 - (duration ? safe / duration : 0)));
+  clock.classList.toggle("danger", digits > 0 && digits <= 10);
+  clock.classList.toggle("zero", digits === 0);
+}
+
+function syncClock() {
+  stopClock();
+  const state = current();
+  if (!document.getElementById("clock-num")) return;
+  if (isLive() && state.timer.running && TIMED.has(state.phase.type)) {
+    const base = state.timer.remaining;
+    const started = performance.now();
+    const duration = state.timer.duration;
+    const tick = () => {
+      const left = base - (performance.now() - started) / 1000;
+      if (left <= 0) {
+        shown = 0;
+        paintClock(0, duration);
+        dispatch({ type: "timer_end" });
+        return;
+      }
+      shown = left;
+      paintClock(left, duration);
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return;
+  }
+  shown = state.timer.remaining;
+  paintClock(shown, state.timer.duration);
+}
+
+function toggleTimer() {
+  if (!isLive()) return;
+  const state = current();
+  if (!TIMED.has(state.phase.type)) return;
+  if (state.timer.running) dispatch({ type: "pause", remaining: shown });
+  else if (state.timer.remaining > 0) dispatch({ type: "resume" });
+}
+
+function clockHtml() {
+  return `<button class="clock" id="clock" data-act="timer" type="button" aria-label="Таймер">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="track" cx="60" cy="60" r="54"></circle>
+      <circle class="value" id="clock-ring" cx="60" cy="60" r="54"></circle>
+    </svg>
+    <span class="clock-num" id="clock-num">60</span>
+  </button>`;
+}
+
+function metersHtml() {
+  const counts = roleCounts(draft);
+  const need = { town: 6, mafia: 2, don: 1, sheriff: 1 };
+  const order = ["town", "mafia", "don", "sheriff"];
+  return order
+    .map((role) => {
+      const ok = counts[role] === need[role];
+      return `<div class="meter ${ok ? "ok" : "bad"}"><span>${e(ROLE_LABEL[role])}</span><b>${counts[role]}/${need[role]}</b></div>`;
+    })
+    .join("");
+}
+
+function paintDock() {
+  const dock = document.getElementById("dock-meters");
+  const hint = document.getElementById("dock-hint");
+  const start = document.getElementById("start");
+  if (!dock || !hint || !start) return;
+  dock.innerHTML = metersHtml();
+  const ready = validRoster(draft);
+  hint.textContent = ready ? "6 мирных, 2 мафии, дон и шериф. Можно открывать день." : "Пока состав не сходится — день закрыт.";
+  start.disabled = !ready || !isLive();
+}
+
+function setupHtml() {
+  const cards = draft
+    .map((person) => {
+      const roles = ["town", "mafia", "don", "sheriff"]
+        .map(
+          (role) =>
+            `<button type="button" data-act="role" data-seat="${person.seat}" data-role="${role}" class="${person.role === role ? "on" : ""}" ${isLive() ? "" : "disabled"}>${ROLE_LABEL[role]}</button>`,
+        )
+        .join("");
+      return `<article class="place" data-role="${person.role}">
+        <div class="place-no">${String(person.seat).padStart(2, "0")}</div>
+        <input data-name="${person.seat}" value="${e(person.name)}" placeholder="Имя" maxlength="22" autocomplete="off" ${isLive() ? "" : "disabled"} />
+        <div class="roles">${roles}</div>
+      </article>`;
+    })
+    .join("");
+  return `<section class="setup">
+    <header class="setup-head">
+      <div class="brand"><span class="brand-kicker">Пульт ведущего</span><span class="brand-name">Мафия</span></div>
+      <div class="setup-actions">
+        <span class="live"><i></i> эфир</span>
+        <button class="ghost" type="button" data-act="demo" ${isLive() ? "" : "disabled"}>Посадить пример</button>
+      </div>
+    </header>
+    <div class="setup-scroll">
+      <div class="setup-copy">
+        <p class="kicker">Первая ночь</p>
+        <h1>Десять мест,<br>четыре роли.</h1>
+        <p class="muted" style="margin-top:12px;max-width:520px">Мирный стоит по умолчанию. День откроется только при шести мирных, двух мафиях, доне и шерифе.</p>
+      </div>
+      <div class="setup-grid">${cards}</div>
+    </div>
+    <footer class="dock">
+      <div class="meters" id="dock-meters">${metersHtml()}</div>
+      <div class="dock-actions">
+        <button class="gold" id="start" type="button" data-act="start" ${validRoster(draft) && isLive() ? "" : "disabled"}>Открыть первый день</button>
+        <span class="faint" id="dock-hint">${validRoster(draft) ? "Состав сходится." : "Состав ещё не сходится."}</span>
+      </div>
+    </footer>
+  </section>`;
+}
+
+function pips(state) {
+  return state.players
+    .map((person) => {
+      if (!person.alive) return `<i class="pip dead"></i>`;
+      if (ui.hideTableRoles) return `<i class="pip town"></i>`;
+      return `<i class="pip ${person.role}"></i>`;
+    })
+    .join("");
+}
+
+function seatHtml(state) {
+  const focus = focusSeat(state);
+  const nominated = new Map(state.nominations.map((seat, index) => [seat, index + 1]));
+  return `<div class="seats-grid">${state.players
+    .map((person) => {
+      const classes = ["seat-card"];
+      if (!person.alive) classes.push("dead");
+      if (person.seat === focus) classes.push("speaking");
+      const order = nominated.get(person.seat);
+      const role = ui.hideTableRoles ? "" : `<span class="seat-role">${e(ROLE_LABEL[person.role])}</span>`;
+      return `<button type="button" class="${classes.join(" ")}" data-act="seat" data-seat="${person.seat}">
+        ${order ? `<span class="seat-ord">${order}</span>` : ""}
+        <span class="seat-no">№${String(person.seat).padStart(2, "0")}</span>
+        <span class="seat-name">${e(name(state, person.seat))}</span>
+        ${role}
+      </button>`;
+    })
+    .join("")}</div>`;
+}
+
+function seatPoint(index) {
+  const angle = -Math.PI / 2 + (index * 2 * Math.PI) / 10;
+  const radius = 43;
+  return { left: 50 + Math.cos(angle) * radius, top: 50 + Math.sin(angle) * radius };
+}
+
+function orbHtml(state) {
+  const phase = state.phase;
+  if (phase.type === "speech" || phase.type === "tie_speech" || phase.type === "farewell" || phase.type === "night_farewell") {
+    const seat = focusSeat(state);
+    const kicker =
+      phase.type === "speech"
+        ? `Речь ${phase.index + 1} из ${phase.order.length}`
+        : phase.type === "tie_speech"
+          ? `30 секунд · ${phase.index + 1} из ${phase.seats.length}`
+          : phase.type === "night_farewell"
+            ? "Прощальная минута"
+            : phase.queue.length > 1
+              ? `Подъём ${phase.index + 1} из ${phase.queue.length}`
+              : "Последнее слово";
+    return `<div class="orb"><p class="kicker">${kicker}</p><h2>${e(name(state, seat))}</h2><p class="orb-sub">${ui.hideTableRoles ? "" : e(ROLE_LABEL[player(state, seat).role])}</p></div>`;
+  }
+  if (phase.type === "vote") {
+    return `<div class="orb"><div class="sun"></div><p class="kicker">${phase.revote ? "Только они" : "Урна"}</p><h2>${phase.revote ? "Переголос" : "Голосование"}</h2><p class="orb-sub">${state.nominations.length} ${state.nominations.length === 1 ? "кандидат" : "кандидата"}</p></div>`;
+  }
+  if (phase.type === "tie_choice") {
+    return `<div class="orb"><div class="sun"></div><p class="kicker">Вторая ничья</p><h2>Те же<br>номера</h2></div>`;
+  }
+  if (phase.type === "morning") {
+    return `<div class="orb"><div class="sun"></div><p class="kicker">Рассвет</p><h2>${phase.killed ? "Есть тело" : "Пустая ночь"}</h2><p class="orb-sub">${phase.killed ? "№" + phase.killed + " " + e(name(state, phase.killed)) : "Отстрела не было"}</p></div>`;
+  }
+  if (phase.type === "best") {
+    return `<div class="orb"><div class="sun"></div><p class="kicker">Перед уходом</p><h2>${e(name(state, phase.killed))}</h2><p class="orb-sub">оставляет три номера</p></div>`;
+  }
+  const step = phase.type === "night_shot" ? "Отстрел" : phase.type === "night_don" ? "Дон" : "Шериф";
+  return `<div class="orb"><div class="moon"></div><p class="kicker">Ночь ${state.night}</p><h2>${step}</h2></div>`;
+}
+
+function keys(state, { dead = false, except = null, selected = [], order = [] } = {}) {
+  return state.players
+    .map((person) => {
+      const closed = !person.alive && !dead;
+      const banned = person.seat === except;
+      const on = selected.includes(person.seat);
+      const badge = order.indexOf(person.seat);
+      return `<button type="button" class="numkey ${on ? "on" : ""}" data-act="num" data-seat="${person.seat}" ${(closed || banned) && !on ? "disabled" : ""}>${badge >= 0 ? `<small>${badge + 1}</small>` : ""}${person.seat}</button>`;
+    })
+    .join("");
+}
+
+function voteTally(state) {
+  const tally = Object.fromEntries(state.nominations.map((seat) => [seat, 0]));
+  for (const person of state.players) {
+    if (!person.alive) continue;
+    const choice = state.votes[person.seat];
+    if (typeof choice === "number" && tally[choice] != null) tally[choice] += 1;
+  }
+  return tally;
+}
+
+function panelHtml(state) {
+  const phase = state.phase;
+  if (phase.type === "over") return overPanel(state);
+  return `<section class="card">${panelBody(state)}</section>`;
+}
+
+function panelBody(state) {
+  const phase = state.phase;
+  if (phase.type === "speech") return speechPanel(state);
+  if (phase.type === "vote") return votePanel(state);
+  if (phase.type === "farewell") return farewellPanel(state);
+  if (phase.type === "tie_speech") return tieSpeechPanel(state);
+  if (phase.type === "tie_choice") return tieChoicePanel(state);
+  if (phase.type === "night_shot") return ui.missOpen ? missPanel(state) : shotPanel(state);
+  if (phase.type === "night_don" || phase.type === "night_sheriff") return checkPanel(state);
+  if (phase.type === "best") return bestPanel(state);
+  if (phase.type === "night_farewell") return nightFarewellPanel(state);
+  if (phase.type === "morning") return morningPanel(state);
+  return "";
+}
+
+function timerButtons(primaryAct, primaryLabel) {
+  const state = current();
+  const paused = !state.timer.running;
+  const atZero = state.timer.remaining <= 0 && paused;
+  const pauseLabel = state.timer.running ? "Пауза" : "Продолжить";
+  return `<div class="row" style="margin-top:12px">
+    <button class="ghost" type="button" data-act="timer" ${atZero ? "disabled" : ""}>${pauseLabel}</button>
+    <button class="gold" type="button" data-act="${primaryAct}">${primaryLabel}</button>
+  </div>
+  <p class="faint">Пробел ставит таймер на паузу. На нуле он останавливается сам и ждёт вас.</p>`;
+}
+
+function speechPanel(state) {
+  const phase = state.phase;
+  const seat = phase.order[phase.index];
+  const last = phase.index + 1 >= phase.order.length;
+  const nextLabel = last ? (state.nominations.length ? "К голосованию" : "В ночь") : "Дальше";
+  const list = state.nominations.length
+    ? state.nominations
+        .map((nom, index) => {
+          return `<div class="nom"><b>${index + 1}</b><span>№${nom} ${e(name(state, nom))}</span><span class="nom-actions">
+            <button class="tiny" type="button" data-act="up" data-seat="${nom}" ${index === 0 ? "disabled" : ""}>↑</button>
+            <button class="tiny" type="button" data-act="down" data-seat="${nom}" ${index === state.nominations.length - 1 ? "disabled" : ""}>↓</button>
+            <button class="tiny" type="button" data-act="withdraw" data-seat="${nom}">×</button>
+          </span></div>`;
+        })
+        .join("")
+    : `<p class="faint">Пока пусто. Нажмите живое место за столом — кандидат встанет в конец списка.</p>`;
+  return `<p class="kicker">День ${state.day} · говорит №${seat}</p>
+    <h2>${e(name(state, seat))}</h2>
+    <p class="faint">${phase.index + 1} из ${phase.order.length}. День открыл №${phase.order[0] === starter(state.players, state.day) ? starter(state.players, state.day) : phase.order[0]}.</p>
+    ${timerButtons("next", nextLabel)}
+    <h3 style="margin-top:16px">Кандидаты</h3>
+    <p class="faint">Порядок выставления сохранится на голосовании.</p>
+    <div class="stack" style="margin-top:8px">${list}</div>
+    <button class="ghost wide" style="margin-top:10px" type="button" data-act="skip">Пропустить оставшиеся речи</button>`;
+}
+
+function votePanel(state) {
+  const tally = voteTally(state);
+  const alive = state.players.filter((person) => person.alive);
+  const ready = alive.every((person) => state.votes[person.seat] != null);
+
+  const columns = state.nominations
+    .map((seat) => {
+      const votesFor = tally[seat] || 0;
+      const cells = state.players
+        .map((person) => {
+          const disabled = !person.alive;
+          const on = state.votes[person.seat] === seat;
+          return `<button type="button" class="vote-num ${on ? "on" : ""}" data-act="vote-num" data-voter="${person.seat}" data-candidate="${seat}" ${disabled ? "disabled" : ""}>${person.seat}</button>`;
+        })
+        .join("");
+      return `<div class="vote-col">
+        <div class="vote-col-head"><span class="vote-num-label">№${seat}</span><span>${e(name(state, seat))}</span><span class="vote-count">${votesFor}</span></div>
+        <div class="vote-nums">${cells}</div>
+      </div>`;
+    })
+    .join("");
+
+  const votedList = alive
+    .map((person) => {
+      const choice = state.votes[person.seat];
+      return `<div class="vote-row"><span class="vote-voter">№${person.seat} ${e(name(state, person.seat))}</span><span class="vote-voter-choice">${choice != null ? `→ №${choice}` : "—"}</span></div>`;
+    })
+    .join("");
+
+  return `<p class="kicker">${state.phase.revote ? "Переголосование" : "Голосование"}</p>
+    <h2>${state.phase.revote ? "Только эти номера" : "Кто за кого"}</h2>
+    <p class="faint">Все голоса изначально отданы последней кандидатуре. Нажмите номер игрока под другой кандидатурой, чтобы переложить его голос. Мертвые не голосуют.</p>
+    <div class="vote-grid">${columns}</div>
+    <div class="vote-stack" style="margin-top:12px">${votedList}</div>
+    <button class="gold wide" style="margin-top:10px" type="button" data-act="lock" ${ready ? "" : "disabled"}>${ready ? "Закрыть голосование" : "Подождите, не все проголосовали"}</button>`;
+}
+
+function resultList(state) {
+  const seats = state.nominations.length ? state.nominations : Object.keys(state.tally).map(Number);
+  return `<ul class="tally">${seats
+    .map((seat) => `<li><span>№${seat} ${e(name(state, seat))}</span><b>${state.tally[seat] || 0}</b></li>`)
+    .join("")}</ul>`;
+}
+
+function farewellPanel(state) {
+  const phase = state.phase;
+  const many = phase.queue.length > 1;
+  return `<p class="kicker">${many ? "Подъём" : "Больше всех голосов"}</p>
+    <h2>${e(name(state, phase.seat))}</h2>
+    <p class="faint">№${phase.seat}${many ? ` · ${phase.index + 1} из ${phase.queue.length}` : ""}. После слова игрок покидает стол.</p>
+    ${resultList(state)}
+    ${timerButtons("end", "Считать выбывшим")}`;
+}
+
+function tieSpeechPanel(state) {
+  const phase = state.phase;
+  const last = phase.index + 1 >= phase.seats.length;
+  const line = phase.seats.map((seat) => `№${seat} ${e(name(state, seat))}`).join(", ");
+  return `<p class="kicker">Голоса разошлись</p>
+    <h2>${e(name(state, phase.seats[phase.index]))}</h2>
+    <p class="faint">Каждому из ничьи — 30 секунд, затем переголосование только между ними: ${line}.</p>
+    ${timerButtons("end", last ? "К переголосованию" : "Следующие 30 сек")}`;
+}
+
+function tieChoicePanel(state) {
+  const line = state.phase.seats.map((seat) => `<div class="nom"><b>№${seat}</b><span>${e(name(state, seat))}</span></div>`).join("");
+  return `<p class="kicker">Снова те же игроки</p>
+    <h2>Ничья повторилась</h2>
+    <p class="faint">Между этими номерами голоса разошлись второй раз подряд. Можно поднять всех или оставить всех.</p>
+    <div class="stack" style="margin:10px 0">${line}</div>
+    <div class="stack">
+      <button class="danger wide" type="button" data-act="raise">Поднять всех</button>
+      <button class="ghost wide" type="button" data-act="keep">Оставить всех и открыть ночь</button>
+    </div>`;
+}
+
+function nightSteps(state) {
+  const don = state.players.some((person) => person.alive && person.role === "don") || state.checks.don;
+  const sheriff = state.players.some((person) => person.alive && person.role === "sheriff") || state.checks.sheriff;
+  const items = [
+    ["shot", "Отстрел"],
+    don ? ["don", "Дон"] : null,
+    sheriff ? ["sheriff", "Шериф"] : null,
+  ].filter(Boolean);
+  const currentStep = state.phase.type === "night_shot" ? "shot" : state.phase.type === "night_don" ? "don" : "sheriff";
+  const order = items.map(([id]) => id);
+  const pos = order.indexOf(currentStep);
+  return `<ol class="steps">${items
+    .map(([id, label], index) => `<li class="${index < pos ? "done" : index === pos ? "now" : ""}">${label}</li>`)
+    .join("")}</ol>`;
+}
+
+function shotPanel(state) {
+  return `${nightSteps(state)}
+    <p class="kicker">Мафия</p>
+    <h2>Один отстрел</h2>
+    <p class="faint">Общий номер на всю семью. Промах откроет отдельный список: номер для каждой живой мафии и дона.</p>
+    <div class="numgrid" style="margin-top:10px">${keys(state, { selected: ui.pick ? [ui.pick] : [] })}</div>
+    <div class="stack" style="margin-top:10px">
+      <button class="gold wide" type="button" data-act="confirm-shot" ${ui.pick ? "" : "disabled"}>${ui.pick ? `Подтвердить №${ui.pick}` : "Выберите номер"}</button>
+      <button class="ghost wide" type="button" data-act="open-miss">Промах</button>
+    </div>`;
+}
+
+function missPanel(state) {
+  const blacks = state.players.filter((person) => person.alive && (person.role === "mafia" || person.role === "don"));
+  const rows = blacks
+    .map((person) => {
+      const picked = ui.miss[person.seat];
+      return `<div><h3>№${person.seat} ${e(person.name || name(state, person.seat))} · ${ROLE_LABEL[person.role]}</h3>
+        <div class="numgrid" style="margin:8px 0 12px">${state.players
+          .map((target) => {
+            const on = picked === target.seat;
+            return `<button type="button" class="numkey ${on ? "on" : ""}" data-act="miss-pick" data-mafia="${person.seat}" data-seat="${target.seat}" ${target.alive ? "" : "disabled"}>${target.seat}</button>`;
+          })
+          .join("")}</div></div>`;
+    })
+    .join("");
+  const ready = blacks.every((person) => ui.miss[person.seat]);
+  return `${nightSteps(state)}
+    <p class="kicker">Промах</p>
+    <h2>Кого считала семья</h2>
+    <p class="faint">Тела нет. Запишите номер на каждого живого чёрного игрока.</p>
+    ${rows}
+    <div class="stack">
+      <button class="gold wide" type="button" data-act="confirm-miss" ${ready ? "" : "disabled"}>Записать промах</button>
+      <button class="ghost wide" type="button" data-act="close-miss">Назад к отстрелу</button>
+    </div>`;
+}
+
+function checkPanel(state) {
+  const kind = state.phase.type === "night_don" ? "don" : "sheriff";
+  const actor = state.players.find((person) => person.alive && person.role === kind);
+  const target = ui.pick ? player(state, ui.pick) : null;
+  const reveal = target
+    ? `№${target.seat} ${e(name(state, target.seat))} · ${ROLE_LABEL[target.role]}`
+    : "Номер ещё не выбран";
+  return `${nightSteps(state)}
+    <p class="kicker">${kind === "don" ? "Проверка дона" : "Проверка шерифа"}</p>
+    <h2>${actor ? e(name(state, actor.seat)) : ""}</h2>
+    <p class="faint">№${actor ? actor.seat : "—"} смотрит любой номер от 1 до 10 (живой или мертвый). Результат виден ведущему.</p>
+    <div class="numgrid" style="margin-top:10px">${keys(state, { dead: true, selected: ui.pick ? [ui.pick] : [] })}</div>
+    <div class="reveal">${reveal}</div>
+    <div class="row" style="margin-top:8px">
+      <button class="gold wide" type="button" data-act="confirm-check" ${ui.pick ? "" : "disabled"}>Записать проверку</button>
+      <button class="ghost wide" type="button" data-act="check-skip">Не проверять</button>
+    </div>`;
+}
+
+function bestPanel(state) {
+  const killed = state.phase.killed;
+  return `<p class="kicker">Первый день без подъёма</p>
+    <h2>Три номера</h2>
+    <p class="faint">${e(name(state, killed))} уходит с отстрела и оставляет троих. Потом — прощальная минута.</p>
+    <div class="numgrid" style="margin:10px 0">${keys(state, { except: killed, selected: ui.best, order: ui.best })}</div>
+    <button class="gold wide" type="button" data-act="confirm-best" ${ui.best.length === 3 ? "" : "disabled"}>${ui.best.length === 3 ? "К прощальной минуте" : `Выбрано ${ui.best.length} из 3`}</button>`;
+}
+
+function nightFarewellPanel(state) {
+  const picks = state.bestPicks.map((seat) => `№${seat}`).join(", ");
+  return `<p class="kicker">Прощальная минута</p>
+    <h2>${e(name(state, state.phase.seat))}</h2>
+    <p class="faint">${picks ? `Оставлены ${picks}.` : ""}Таймер запущен автоматически. По истечении минуты игрок считается выбывшим.</p>
+    <button class="gold wide" type="button" data-act="end">Завершить прощание досрочно</button>`;
+}
+
+function morningPanel(state) {
+  const killed = state.phase.killed;
+  const don = state.checks.don;
+  const sheriff = state.checks.sheriff;
+  const lines = [];
+  if (state.shot === "miss") {
+    const bits = Object.keys(state.missPicks)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .map((seat) => `${e(name(state, seat))} → №${state.missPicks[seat]}`);
+    lines.push(`Промах. ${bits.join(", ")}`);
+  }
+  if (don) lines.push(`Дон смотрел №${don} ${e(name(state, don))} — ${ROLE_LABEL[player(state, don).role]}`);
+  if (sheriff) lines.push(`Шериф смотрел №${sheriff} ${e(name(state, sheriff))} — ${ROLE_LABEL[player(state, sheriff).role]}`);
+  if (state.bestPicks.length) lines.push(`Тройка: ${state.bestPicks.map((seat) => "№" + seat).join(" ")}`);
+  const next = starter(state.players, state.day + 1);
+  const { mafia, town } = sideCounts(state);
+  return `<p class="kicker">Утро ${state.night}</p>
+    <h2>${killed ? e(name(state, killed)) : "Никого"}</h2>
+    <p class="faint">${killed ? `№${killed} больше нет за столом.` : "Ночь прошла без тела."} Город ${town}, мафия ${mafia}.</p>
+    <ul class="tally">${lines.map((line) => `<li><span>${line}</span></li>`).join("")}</ul>
+    <button class="gold wide" type="button" data-act="morning">День ${state.day + 1} · начинает №${next}</button>`;
+}
+
+function overPanel(state) {
+  const rows = state.players
+    .map((person) => {
+      return `<div class="roster-row"><span class="vn">${String(person.seat).padStart(2, "0")}</span><span class="who">${e(name(state, person.seat))}</span><span class="tag ${person.role}">${ROLE_LABEL[person.role]}${person.alive ? "" : " · выбыл"}</span></div>`;
+    })
+    .join("");
+  return `<section class="card"><p class="kicker">Роли стола</p>${rows}</section>`;
+}
+
+function posterHtml(state) {
+  const townWin = state.winner === "town";
+  const { mafia, town } = sideCounts(state);
+  return `<div class="poster">
+    <p class="kicker">${townWin ? "Победа города" : "Победа мафии"}</p>
+    <h1>${townWin ? "Город<br>выстоял" : "Мафия<br>взяла стол"}</h1>
+    <p>${townWin ? "Чёрных игроков за столом не осталось." : `Мафия ${mafia} против города ${town}.`}</p>
+  </div>`;
+}
+
+function playHtml(state) {
+  const counts = sideCounts(state);
+  const past = !isLive();
+  const score = ui.hideTableRoles ? `за столом ${counts.alive}` : `город ${counts.town} · мафия ${counts.mafia}`;
+  const clock = TIMED.has(state.phase.type) ? clockHtml() : "";
+  return `<section class="play ${past ? "is-past" : ""}">
+    <header class="top">
+      <div class="brand"><span class="brand-kicker">Пульт ведущего</span><span class="brand-name">Мафия</span></div>
+      <div class="phase-chip">${e(phaseLabel(state))}</div>
+      <div class="top-actions">
+        <span class="balance" title="${e(score)}">${pips(state)}</span>
+        ${isLive() ? `<span class="live"><i></i> эфир</span>` : ""}
+        <button class="ghost" type="button" data-act="roles">${ui.hideTableRoles ? "Показать роли" : "Скрыть роли"}</button>
+        <button class="ghost" type="button" data-act="protocol">Протокол</button>
+      </div>
+    </header>
+    ${past ? `<div class="scrub"><span>Это уже прошедший ход. Стрелки ← → листают ленту.</span><span class="row"><button class="ghost" type="button" data-act="to-live">К эфиру</button><button class="gold" type="button" data-act="cut">Продолжить отсюда</button></span></div>` : ""}
+    <div class="play-body">
+      <div class="stage">
+        ${state.phase.type === "over" ? posterHtml(state) : `
+          <div class="center-stage">
+            <div class="timer-wrap">${clock}</div>
+            <div class="orb">${orbHtml(state)}</div>
+            <div class="seats-wrap">${seatHtml(state)}</div>
+          </div>
+        `}
+      </div>
+      <aside class="panel">${panelHtml(state)}</aside>
+    </div>
+  </section>`;
+}
+
+function timelineHtml() {
+  let state = replay([]);
+  const ticks = [`<button type="button" class="tick ${cursor === 0 ? "now" : ""}" data-act="scrub" data-i="0"><i>00</i><span>Посадка</span></button>`];
+  events.forEach((event, index) => {
+    const label = caption(event, state);
+    state = apply(state, event);
+    const at = index + 1;
+    const cls = at === cursor ? "now" : at > cursor ? "future" : "";
+    ticks.push(`<button type="button" class="tick ${cls}" data-act="scrub" data-i="${at}"><i>${String(at).padStart(2, "0")}</i><span>${e(label)}</span></button>`);
+  });
+  return `<div class="timeline"><div class="timeline-note">Ход линейный. Нажмите шаг, чтобы отмотать назад.</div>${ticks.join("")}</div>`;
+}
+
+function protocolHtml() {
+  if (!ui.protocol) return "";
+  let state = replay([]);
+  const lines = [];
+  events.slice(0, cursor).forEach((event, index) => {
+    lines.push(`${index + 1}. ${prose(event, state)}`);
+    state = apply(state, event);
+  });
+  const text = lines.length ? lines.join("\n") : "Партия ещё не началась.";
+  const json = JSON.stringify({ version: 1, events: events.slice(0, cursor) }, null, 2);
+  return `<div class="modal" data-act="sheet">
+    <article class="sheet">
+      <p class="kicker">Лента для эфира</p>
+      <h2>Протокол стола</h2>
+      <p>Каждое действие уже лежит отдельным событием. Позже эту же ленту можно отдавать наружу по мере игры.</p>
+      <pre id="protocol-text">${e(text)}</pre>
+      <pre class="json" id="protocol-json">${e(json)}</pre>
+      <div class="sheet-actions">
+        <button class="gold" type="button" data-act="copy-text">Копировать текст</button>
+        <button class="ghost" type="button" data-act="copy-json">Копировать JSON</button>
+        <button class="ghost" type="button" data-act="protocol-close">Закрыть</button>
+      </div>
+    </article>
+  </div>`;
+}
+
+function render() {
+  const state = current();
+  document.body.dataset.mood = mood(state);
+  const pastClass = !isLive() && state.phase.type === "setup" ? "is-past" : "";
+  app.innerHTML = `<div class="${pastClass}" style="display:flex;flex-direction:column;min-height:0;flex:1">${state.phase.type === "setup" ? setupHtml() : playHtml(state)}</div>${timelineHtml()}${protocolHtml()}${ui.toast ? `<div class="toast">${e(ui.toast)}</div>` : ""}${problems.length ? `<div class="toast">Ошибка правил: ${e(problems[0])}</div>` : ""}`;
+  if (follow) document.querySelector(".tick.now")?.scrollIntoView({ inline: "center", block: "nearest" });
+  follow = false;
+  syncClock();
+}
+
+function flash(message) {
+  ui.toast = message;
+  render();
+  setTimeout(() => {
+    ui.toast = "";
+    const toast = document.querySelector(".toast");
+    if (toast) toast.remove();
+  }, 2200);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+  flash("Скопировано");
+}
+
+function onClick(event) {
+  const button = event.target.closest("[data-act]");
+  if (!button || button.disabled) return;
+  const act = button.dataset.act;
+  const free = new Set(["scrub", "to-live", "cut", "protocol", "protocol-close", "copy-text", "copy-json", "roles", "sheet"]);
+  if (!isLive() && !free.has(act)) return;
+  const state = current();
+
+  if (act === "scrub") scrub(Number(button.dataset.i));
+  else if (act === "to-live") scrub(events.length);
+  else if (act === "cut") cutFuture();
+  else if (act === "roles") {
+    ui.hideTableRoles = !ui.hideTableRoles;
+    render();
+  } else if (act === "protocol") {
+    ui.protocol = true;
+    render();
+  } else if (act === "protocol-close" || act === "sheet") {
+    if (act === "sheet" && event.target !== button) return;
+    ui.protocol = false;
+    render();
+  } else if (act === "copy-text") copyText(document.getElementById("protocol-text")?.textContent || "");
+  else if (act === "copy-json") copyText(document.getElementById("protocol-json")?.textContent || "");
+  else if (act === "demo") {
+    DEMO.forEach((person, index) => {
+      draft[index].name = person.name;
+      draft[index].role = person.role;
+    });
+    render();
+  } else if (act === "role") {
+    draft[Number(button.dataset.seat) - 1].role = button.dataset.role;
+    render();
+  } else if (act === "start") dispatch({ type: "start", players: draft.map((person) => ({ ...person })) });
+  else if (act === "timer") toggleTimer();
+  else if (act === "next") dispatch({ type: "next" });
+  else if (act === "skip") dispatch({ type: "skip_speeches" });
+  else if (act === "up") dispatch({ type: "move_nom", seat: Number(button.dataset.seat), dir: -1 });
+  else if (act === "down") dispatch({ type: "move_nom", seat: Number(button.dataset.seat), dir: 1 });
+  else if (act === "withdraw") dispatch({ type: "withdraw", seat: Number(button.dataset.seat) });
+  else if (act === "seat") onSeat(state, Number(button.dataset.seat));
+  else if (act === "voter") {
+    ui.voter = Number(button.dataset.seat);
+    render();
+  } else if (act === "choice") onChoice(state, button.dataset.choice === "skip" ? "skip" : Number(button.dataset.choice));
+  else if (act === "vote-num") dispatch({ type: "vote", voter: Number(button.dataset.voter), choice: Number(button.dataset.candidate) });
+  else if (act === "lock") dispatch({ type: "lock" });
+  else if (act === "end") dispatch({ type: "end_speech" });
+  else if (act === "raise") dispatch({ type: "raise" });
+  else if (act === "keep") dispatch({ type: "keep" });
+  else if (act === "num") onNumber(state, Number(button.dataset.seat));
+  else if (act === "confirm-shot") dispatch({ type: "shot", seat: ui.pick });
+  else if (act === "open-miss") {
+    ui.missOpen = true;
+    ui.pick = null;
+    render();
+  } else if (act === "close-miss") {
+    ui.missOpen = false;
+    render();
+  } else if (act === "miss-pick") {
+    ui.miss[Number(button.dataset.mafia)] = Number(button.dataset.seat);
+    render();
+  } else if (act === "confirm-miss") dispatch({ type: "miss", picks: { ...ui.miss } });
+  else if (act === "confirm-check") {
+    dispatch(state.phase.type === "night_don" ? { type: "don", seat: ui.pick } : { type: "sheriff", seat: ui.pick });
+  } else if (act === "check-skip") {
+    dispatch(state.phase.type === "night_don" ? { type: "don", seat: "skip" } : { type: "sheriff", seat: "skip" });
+  } else if (act === "confirm-best") dispatch({ type: "best", seats: ui.best.slice() });
+  else if (act === "morning") dispatch({ type: "morning" });
+}
+
+function onSeat(state, seat) {
+  const person = player(state, seat);
+  if (!person?.alive) return;
+  if (state.phase.type === "speech") {
+    if (state.nominations.includes(seat)) dispatch({ type: "withdraw", seat });
+    else dispatch({ type: "nominate", seat });
+    return;
+  }
+  onNumber(state, seat);
+}
+
+function onNumber(state, seat) {
+  const person = player(state, seat);
+  if (state.phase.type === "night_shot" && !ui.missOpen) {
+    if (!person?.alive) return;
+    ui.pick = seat;
+    render();
+    return;
+  }
+  if (state.phase.type === "night_don" || state.phase.type === "night_sheriff") {
+    if (!person?.alive) return;
+    ui.pick = seat;
+    render();
+    return;
+  }
+  if (state.phase.type === "best") {
+    if (seat === state.phase.killed) return;
+    const index = ui.best.indexOf(seat);
+    if (index >= 0) ui.best.splice(index, 1);
+    else if (ui.best.length < 3) ui.best.push(seat);
+    render();
+  }
+}
+
+function onChoice(state, choice) {
+  const alive = state.players.filter((person) => person.alive);
+  const voter = alive.some((person) => person.seat === ui.voter) ? ui.voter : alive[0].seat;
+  const preview = { ...state.votes, [voter]: choice };
+  ui.voter = alive.find((person) => preview[person.seat] == null)?.seat ?? voter;
+  dispatch({ type: "vote", voter, choice });
+}
+
+function onInput(event) {
+  const input = event.target.closest("[data-name]");
+  if (!input || !isLive()) return;
+  draft[Number(input.dataset.name) - 1].name = input.value;
+  paintDock();
+}
+
+function onKey(event) {
+  if (event.target.matches("input, textarea")) return;
+  if (event.code === "Space") {
+    event.preventDefault();
+    toggleTimer();
+  } else if (event.key === "ArrowLeft") {
+    event.preventDefault();
+    scrub(cursor - 1);
+  } else if (event.key === "ArrowRight") {
+    event.preventDefault();
+    scrub(cursor + 1);
+  } else if (event.key === "Escape" && ui.protocol) {
+    ui.protocol = false;
+    render();
+  }
+}
+
+app.addEventListener("click", onClick);
+app.addEventListener("input", onInput);
+window.addEventListener("keydown", onKey);
+render();
+</script></body></html>
